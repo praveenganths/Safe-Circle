@@ -76,10 +76,41 @@ function App() {
             {showCreateFamily ? (
   <form
     style={{ display: 'grid', gap: 12, maxWidth: 360 }}
-    onSubmit={event => {
+    onSubmit={async event => {
   event.preventDefault()
-  if (!familyName.trim()) return
-  setMessage(`Ready to create: ${familyName.trim()}`)
+
+  if (!familyName.trim() || busy) return
+
+  setBusy(true)
+  setMessage('')
+
+  try {
+    const { data, error } = await supabase.rpc('create_family', {
+      family_name: familyName.trim(),
+    })
+
+    if (error) throw error
+
+    const code = data?.[0]?.invitation_code
+
+    if (!code) {
+      throw new Error('No invitation code returned.')
+    }
+
+    setMessage(`Family created successfully! Invitation code: ${code}`)
+
+    setShowCreateFamily(false)
+    setFamilyName('')
+
+  } catch (error) {
+    setMessage(
+      error instanceof Error
+        ? error.message
+        : 'Could not create family.'
+    )
+  } finally {
+    setBusy(false)
+  }
 }}
   >
     <label>
@@ -97,7 +128,6 @@ function App() {
         ? `Preview: ${familyName.trim()}`
         : 'Enter a name to preview it.'}
     </p>
-    {message && <p role="status">{message}</p>}
     <button type="submit" disabled={!familyName.trim()}>
   Create family
 </button>
@@ -115,6 +145,7 @@ function App() {
     </button>
   </div>
 )}
+{message && <p role="status">{message}</p>}
             <div className="actions">
               <button className="secondary" onClick={logout}>Log out</button>
             </div>
