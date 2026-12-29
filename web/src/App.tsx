@@ -13,6 +13,8 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [familyName, setFamilyName] = useState('')
   const [showCreateFamily, setShowCreateFamily] = useState(false)
+  const [inviteCode, setInviteCode] = useState('')
+  const [showJoinFamily, setShowJoinFamily] = useState(false)
 
   useEffect(() => {
     let active = true
